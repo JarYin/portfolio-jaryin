@@ -1,3 +1,71 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@theme {
+  --color-sky: #eaf2ff;
+  --color-mist: #f5f7fa;
+  --color-line: #dfe5ee;
+  --color-ink: #1d1d1f;
+  --color-muted: #566072;
+  --color-accent: #2563eb;
+  --color-accent-deep: #1d4ed8;
+  --font-sans: 'Inter Variable', 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    /* ความสูงหัวเว็บ: จอเล็กมีเมนูแถวที่สอง */
+    scroll-padding-top: 7.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    html {
+      scroll-padding-top: 5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* บีบช่องไฟเฉพาะภาษาอังกฤษ ภาษาไทยต้องมีที่ให้สระและวรรณยุกต์ */
+  :lang(en) :is(h1, h2, h3) {
+    letter-spacing: -0.02em;
+  }
+
+  :lang(th) body {
+    line-height: 1.75;
+  }
+
+  :lang(th) :is(h1, h2, h3) {
+    line-height: 1.4;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors;
+  }
+
+  .button-primary {
+    @apply bg-accent text-white hover:bg-accent-deep;
+  }
+
+  .button-quiet {
+    @apply bg-mist text-ink hover:bg-sky;
+  }
+
+  .text-link {
+    @apply inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent underline-offset-4 hover:underline;
+  }
+}

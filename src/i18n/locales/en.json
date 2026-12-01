@@ -1,48 +1,50 @@
 {
-  "nav": {
-    "home": "Home",
-    "about": "About",
-    "projects": "Projects",
-    "resume": "Resume"
+  "meta": {
+    "title": "Panachon, Fullstack Developer"
   },
-  "home": {
-    "greeting": "Hi, I’m",
-    "role": "Fullstack Developer",
-    "description": "I’m a software development student with hands-on experience building web applications and working on real-world projects as an outsource developer.\n I focus on building maintainable and scalable systems, system design, and writing technical documentation.\n Always curious to break complex problems into structured, expandable solutions.",
-    "name": "Panachon Kumnuengpanadon"
+  "skipToContent": "Skip to content",
+  "nav": {
+    "label": "Sections",
+    "about": "About",
+    "experience": "Experience",
+    "projects": "Projects",
+    "contact": "Contact"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "actions": {
+    "resume": "Resume",
+    "email": "Email me",
+    "github": "GitHub profile",
+    "viewSite": "View site",
+    "sourceCode": "Source code",
+    "enlarge": "Enlarge image",
+    "close": "Close",
+    "viewResume": "View resume",
+    "downloadPdf": "Download PDF",
+    "openPdf": "Open PDF"
   },
   "about": {
-    "title": "About Me",
+    "title": "About me",
     "skills": "Skills",
-    "languages": "Programming Languages",
-    "frameworks": "Frameworks & Libraries",
-    "description": "I’m a software development student with hands-on experience building web applications and working on real-world projects as an outsource developer. I have experience working with modern web technologies, focusing on building maintainable and scalable systems. My work includes collaborating within development teams, implementing features, and solving practical issues in production environments. Recently, I’ve been focusing on system design, system analysis, and writing technical documentation (TARB, PRD, SPEC). I enjoy breaking complex problems into small parts, identifying strengths and weaknesses, and creating structured solutions that are easy to maintain and expand.",
-    "myWork": {
-      "title": "My Work",
-      "imazmaker-title": "IMAZMAKER COMPANY LIMITED",
-      "imazmaker-role": "Full Stack Developer · Internship",
-      "imazmaker-period": "May 2026 – Present · Chiang Mai, Thailand (On-site)",
-      "softinter-title": "Soft Square Group Thailand",
-      "softinter-role": "Full Stack Developer · Contract",
-      "softinter-period": "May 2024 – Apr 2025 · 1 yr · Chiang Mai, Thailand (Hybrid)",
-      "softinter-desc": "Developed an ERP web application using Angular and ASP.NET. Designed and generated reports using Jaspersoft. Managed and monitored databases using DBeaver. Collaborated with the development team to design and enhance the system in alignment with business requirements.",
-      "certificate-softinter": "SoftInter Professional Programmer Internship Certificate",
-      "certificate-vocational": "National Vocational Skills Competition in Network Technology (Higher Vocational Level)"
-    }
+    "education": "Education"
+  },
+  "experience": {
+    "title": "Experience",
+    "competition": "Competition results"
   },
   "projects": {
-    "title": "My Projects",
-    "viewProject": "View Project",
-    "description-lantong": "Lan Thong Chiang Mai Limited Partnership operates an online sidecar (motorcycle attachment) sales website. It also features a backend management system and a customer shop review system.",
-    "description-ai-resume": "AI Resume, using user data to create a resume suitable for the desired job position.",
-    "description-weather-station": "Weather checking website for Chiang Mai Technical College using the Meteorological Department's dataset and a Random Forest Model to predict tomorrow's weather conditions.",
-    "description-e-commerce": "E-commerce website developed using Next.js It includes a backend management system and a shopping cart system.",
-    "description-weather-hub": "Weather Hub is a web application that provides real-time weather updates and forecasts for various locations using data from reliable Open-Meteo."
+    "title": "Projects",
+    "inProgress": "In progress"
+  },
+  "contact": {
+    "title": "Contact",
+    "invite": "Interested in working together? Send me an email."
   },
   "resume": {
     "title": "Resume",
-    "download": "Download PDF",
-    "ResumeURL": "/MyResumeEN.pdf",
-    "ResumeIMG": "/MyResumeEN.png"
+    "sheetTitle": "Resume of Panachon Kumnuengpanadon",
+    "hint": "Select the page to enlarge it."
   }
 }

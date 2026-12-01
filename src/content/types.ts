@@ -1,0 +1,64 @@
+export type Language = 'en' | 'th';
+
+/** ข้อความที่ต้องมีครบทั้งสองภาษา */
+export type Localized = Record<Language, string>;
+
+/** เรซูเม่หนึ่งภาษา: ไฟล์ PDF และภาพของใบเดียวกัน ต้องอัปเดตคู่กัน */
+export interface ResumeSheet {
+  pdf: string;
+  image: string;
+  width: number;
+  height: number;
+}
+
+export interface SkillGroup {
+  name: Localized;
+  items: string[];
+}
+
+export interface Education {
+  degree: Localized;
+  school: Localized;
+  period: Localized;
+  note?: Localized;
+}
+
+export interface Certificate {
+  title: Localized;
+  image: string;
+  width: number;
+  height: number;
+}
+
+export interface Job {
+  company: Localized;
+  role: Localized;
+  period: Localized;
+  highlights: Localized[];
+  certificate?: Certificate;
+}
+
+export interface Ranking {
+  level: Localized;
+  place: Localized;
+}
+
+export interface Competition {
+  title: Localized;
+  summary: Localized;
+  /** เรียงจากระดับต้นไปสูงสุด */
+  rankings: Ranking[];
+  certificate: Certificate;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  description: Localized;
+  image: { src: string; width: number; height: number };
+  technologies: string[];
+  inProgress?: boolean;
+  github: string;
+  /** ไม่ใส่ = ไม่แสดงปุ่มดูเว็บจริง */
+  live?: string;
+}
