@@ -2,7 +2,7 @@
 import { Color, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3, type Material, type Object3D } from 'three';
 import type { Vector } from '../poses.ts';
 import { clayFinish } from '../scene/palette.ts';
-import { surfacesOf, type PieceName, type SurfaceName } from './pieces.ts';
+import { pieceNames, surfacesOf, type PieceName, type SurfaceName } from './pieces.ts';
 
 export interface BoundPiece {
   /** ตำแหน่งของ node ในโลก ใช้เป็นจุดวางและจุดขยายเมื่อชี้ */
@@ -62,4 +62,14 @@ export function bindPiece(scene: Object3D, name: PieceName): BoundPiece | null {
   });
 
   return { position: position.toArray(), body, surfaces };
+}
+
+/**
+ * ผูกทุกชิ้นตามข้อตกลง โมเดลขาดชิ้นไหนถือว่าโหลดไม่สำเร็จ (โยน error)
+ * ฉากจึงกลับไปใช้รูปทรงชั่วคราวทั้งชุด ไม่ผสมโมเดลกับรูปทรงชั่วคราว
+ */
+export function bindDesk(scene: Object3D): Record<PieceName, BoundPiece> {
+  const missing = pieceNames.filter((name) => !scene.getObjectByName(name));
+  if (missing.length > 0) throw new Error(`โมเดลโต๊ะทำงานไม่มีชิ้น: ${missing.join(', ')}`);
+  return Object.fromEntries(pieceNames.map((name) => [name, bindPiece(scene, name)!])) as Record<PieceName, BoundPiece>;
 }

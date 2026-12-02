@@ -1,6 +1,6 @@
 /**
  * รูปทรงชั่วคราวของวัตถุบนโต๊ะ (เฟส 2) หนึ่ง component ต่อหนึ่งชิ้นในโมเดล
- * ใช้ต่อจนกว่าชิ้นนั้นจะอยู่ใน deliveredPieces และใช้แทนทั้งชุดระหว่างโหลดหรือเมื่อโหลดโมเดลไม่สำเร็จ
+ * ใช้แทนทั้งชุดระหว่างโหลดหรือเมื่อโหลดโมเดลไม่สำเร็จเท่านั้น
  */
 import { competition, jobs, profile } from '../../content/portfolio.ts';
 import type { Language, Project } from '../../content/types.ts';

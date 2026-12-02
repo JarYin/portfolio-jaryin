@@ -1,6 +1,6 @@
 /**
- * วัตถุบนโต๊ะทั้งชุด: ชิ้นใน deliveredPieces มาจากโมเดล Blender ชิ้นที่เหลือเป็นรูปทรงชั่วคราว
- * ระหว่างโหลดและเมื่อโหลดโมเดลไม่สำเร็จ แสดงรูปทรงชั่วคราวทั้งชุด ไม่พาไปโหมดอ่านเร็ว
+ * วัตถุบนโต๊ะทั้งชุดจากโมเดล Blender
+ * ระหว่างโหลดและเมื่อโหลดโมเดลไม่สำเร็จ (รวมถึงโมเดลขาดชิ้น) แสดงรูปทรงชั่วคราวทั้งชุด ไม่พาไปโหมดอ่านเร็ว
  */
 import { useLoader } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo } from 'react';
@@ -11,8 +11,8 @@ import ErrorBoundary from '../../components/ErrorBoundary.tsx';
 import { competition, jobs, profile } from '../../content/portfolio.ts';
 import type { StationId } from '../../content/stations.ts';
 import type { Language, Project } from '../../content/types.ts';
-import { bindPiece } from '../model/bindPiece.ts';
-import { deliveredPieces, modelUrl, pieceNames, surfaces, type PieceName, type SurfaceName } from '../model/pieces.ts';
+import { bindDesk, type BoundPiece } from '../model/bindPiece.ts';
+import { modelUrl, pieceNames, surfaces, type PieceName, type SurfaceName } from '../model/pieces.ts';
 import { Cloud, Computer, Desk, Frame, Notebook, Phone, ServerRack } from './DeskObjects.tsx';
 import { Drift, Hotspot, Picture } from './parts.tsx';
 
@@ -83,17 +83,9 @@ const materialsOf = (root: Object3D) => {
   return materials;
 };
 
-function ModelPiece({ scene, name, ...props }: DeskProps & { scene: Object3D; name: PieceName }) {
-  const piece = useMemo(() => bindPiece(scene, name), [scene, name]);
-
+function ModelPiece({ piece, name, ...props }: DeskProps & { piece: BoundPiece; name: PieceName }) {
   // วัสดุผิวดินปั้นสร้างใหม่ทุกครั้งที่ผูก จึงต้องคืนหน่วยความจำเอง (geometry เป็นของโมเดลที่โหลดไว้)
-  useEffect(() => {
-    if (!piece) return;
-    return () => materialsOf(piece.body).forEach((material) => material.dispose());
-  }, [piece]);
-
-  // โมเดลไม่มีชิ้นนี้: ใช้รูปทรงชั่วคราวเฉพาะชิ้น
-  if (!piece) return <Placeholder name={name} {...props} />;
+  useEffect(() => () => materialsOf(piece.body).forEach((material) => material.dispose()), [piece]);
 
   const pictures = Object.entries(piece.surfaces).map(([surfaceName, mesh]) => {
     const image = surfaceImage(surfaceName as SurfaceName, props);
@@ -128,22 +120,14 @@ function ModelPiece({ scene, name, ...props }: DeskProps & { scene: Object3D; na
 
 function ModelDesk(props: DeskProps) {
   const { scene } = useLoader(GLTFLoader, modelUrl);
-  return pieceNames.map((name) =>
-    deliveredPieces.includes(name) ? (
-      <ModelPiece key={name} scene={scene} name={name} {...props} />
-    ) : (
-      <Placeholder key={name} name={name} {...props} />
-    ),
-  );
+  const desk = useMemo(() => bindDesk(scene), [scene]);
+  return pieceNames.map((name) => <ModelPiece key={name} piece={desk[name]} name={name} {...props} />);
 }
 
 const reportModelFailure = () => console.warn('โหลดโมเดลโต๊ะทำงานไม่สำเร็จ ใช้รูปทรงชั่วคราวแทน');
 
 export default function DeskPieces(props: DeskProps) {
   const placeholders = <Placeholders {...props} />;
-  // ยังไม่มีชิ้นไหนส่งมอบ: ไม่ต้องโหลดโมเดลเลย
-  if (deliveredPieces.length === 0) return placeholders;
-
   return (
     <ErrorBoundary onError={reportModelFailure} fallback={placeholders}>
       <Suspense fallback={placeholders}>

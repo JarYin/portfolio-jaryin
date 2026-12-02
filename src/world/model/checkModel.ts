@@ -5,7 +5,7 @@
 import { Mesh, Vector2, Vector3, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stationPoses } from '../poses.ts';
-import { deliveredPieces, pieceStation, surfaces, surfacesOf, type PieceName, type SurfaceName } from './pieces.ts';
+import { pieceNames, pieceStation, surfaces, surfacesOf, type PieceName, type SurfaceName } from './pieces.ts';
 
 export type ModelRule =
   | 'not-glb'
@@ -174,7 +174,8 @@ function checkSurface(node: Object3D, name: SurfaceName): [ModelRule, string] | 
   return null;
 }
 
-export async function checkModel(glb: ArrayBuffer, pieces: readonly PieceName[] = deliveredPieces): Promise<ModelProblem[]> {
+/** ตรวจทั้งไฟล์ ทุกชิ้นตามข้อตกลงต้องมีครบ */
+export async function checkModel(glb: ArrayBuffer): Promise<ModelProblem[]> {
   const problems: ModelProblem[] = [];
   const report = (rule: ModelRule, subject: string, detail: string) => problems.push({ rule, subject, detail });
 
@@ -215,7 +216,7 @@ export async function checkModel(glb: ArrayBuffer, pieces: readonly PieceName[] 
     report('triangles', 'file', `${triangles} สามเหลี่ยม เกินงบ ${modelBudget.triangles}`);
   }
 
-  for (const piece of pieces) {
+  for (const piece of pieceNames) {
     const node = scene.getObjectByName(piece);
     if (!node) report('missing-node', piece, 'ไม่มี node ชื่อนี้ในไฟล์');
     else if (!insideFrame(node, piece, pieceFrameMargin)) {

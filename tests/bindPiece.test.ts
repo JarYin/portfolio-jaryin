@@ -1,6 +1,7 @@
 import { Box3, Mesh, MeshStandardMaterial, Vector3, type Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
-import { bindPiece } from '../src/world/model/bindPiece.ts';
+import { bindDesk, bindPiece } from '../src/world/model/bindPiece.ts';
+import { pieceNames } from '../src/world/model/pieces.ts';
 import { buildGlb, parseGlb } from './support/glb.ts';
 import { deskNodes } from './support/desk.ts';
 
@@ -68,8 +69,20 @@ describe('bindPiece (model node to scene piece)', () => {
     expect(Object.keys(bindPiece(scene, 'computer')!.surfaces)).toEqual(['computer-screen']);
   });
 
-  it('returns nothing for a piece missing from the file, so the scene keeps its placeholder', async () => {
+  it('returns nothing for a piece missing from the file', async () => {
     const scene = await parseGlb(buildGlb(deskNodes().filter((node) => node.name !== 'cloud')));
     expect(bindPiece(scene, 'cloud')).toBeNull();
+  });
+});
+
+describe('bindDesk (whole model to scene pieces)', () => {
+  it('binds every piece in the contract', async () => {
+    const desk = bindDesk(await parseGlb(buildGlb(deskNodes())));
+    expect(Object.keys(desk).sort()).toEqual([...pieceNames].sort());
+  });
+
+  it('refuses a model missing any piece, so the scene falls back to the placeholders', async () => {
+    const scene = await parseGlb(buildGlb(deskNodes().filter((node) => node.name !== 'cloud')));
+    expect(() => bindDesk(scene)).toThrow(/cloud/);
   });
 });
