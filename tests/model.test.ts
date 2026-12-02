@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { checkModel } from '../src/world/model/checkModel.ts';
+import { checkModel, modelBudget } from '../src/world/model/checkModel.ts';
 import { deliveredPieces, modelUrl, pieceNames } from '../src/world/model/pieces.ts';
 import { buildGlb, plane, type MeshSpec } from './support/glb.ts';
 import { deskNodes, findNode } from './support/desk.ts';
@@ -142,6 +142,15 @@ describe('exported desk model (public/models/desk.glb)', () => {
     const bytes = readFileSync(file);
     const glb = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     expect(await checkModel(glb, deliveredPieces)).toEqual([]);
+  });
+
+  // จบเฟส 3: ทุกชิ้นตามข้อตกลงมาจากโมเดลแล้ว รูปทรงชั่วคราวเหลือไว้แค่ตอนโหลดหรือโหลดไม่สำเร็จ
+  it('delivers every piece in the contract, within the file budget', async () => {
+    expect([...deliveredPieces].sort()).toEqual([...pieceNames].sort());
+    const bytes = readFileSync(file);
+    expect(bytes.byteLength).toBeLessThanOrEqual(modelBudget.bytes);
+    const glb = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+    expect(await checkModel(glb, pieceNames)).toEqual([]);
   });
 
   it('only lists pieces the contract knows, once each', () => {

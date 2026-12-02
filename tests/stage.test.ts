@@ -188,4 +188,31 @@ describe('overview station framing', () => {
       expect(bottom, 'cloud ล้นล่าง').toBeLessThanOrEqual(free.y + free.height);
     }
   });
+
+  it.each(viewports)('shows every piece on the desk, even when hovered, at %ix%i', async (width, height) => {
+    const pieces = {
+      computer: hovered(await modelPoints('computer'), deskLayout.computer),
+      notebook: hovered(await modelPoints('notebook'), deskLayout.notebook),
+      rack: hovered(await modelPoints('rack'), deskLayout.rack),
+      'frame-competition': hovered(await modelPoints('frame-competition'), deskLayout.frameLeft),
+      'frame-internship': hovered(await modelPoints('frame-internship'), deskLayout.frameRight),
+      phone: hovered(await modelPoints('phone'), deskLayout.phone),
+    };
+    for (const [name, points] of Object.entries(pieces)) {
+      const { free, left, right, top, bottom } = screenBounds(points, stationPoses.overview, width, height);
+      expect(left, `${name} ล้นซ้าย`).toBeGreaterThanOrEqual(free.x);
+      expect(right, `${name} ล้นขวา`).toBeLessThanOrEqual(free.x + free.width);
+      expect(top, `${name} ล้นบน`).toBeGreaterThanOrEqual(free.y);
+      expect(bottom, `${name} ล้นล่าง`).toBeLessThanOrEqual(free.y + free.height);
+    }
+  });
+
+  // โต๊ะเป็นฉากหลัง กว้างกว่ากรอบจึงล้นซ้ายขวาได้ แต่ขอบหน้าโต๊ะต้องเห็น ไม่จมใต้แผงด้านล่าง
+  it.each(viewports)('shows the front edge of the desk at %ix%i', async (width, height) => {
+    const points = await modelPoints('desk');
+    expect(points.length, 'ไม่มีโต๊ะในโมเดล').toBeGreaterThan(0);
+    const { free, top, bottom } = screenBounds(points, stationPoses.overview, width, height);
+    expect(top, 'desk ล้นบน').toBeGreaterThanOrEqual(free.y);
+    expect(bottom, 'ขอบหน้าโต๊ะล้นล่าง').toBeLessThanOrEqual(free.y + free.height);
+  });
 });
