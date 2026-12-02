@@ -26,7 +26,7 @@ export const deskLayout = {
 export const stationPoses: Record<StationId, Pose> = {
   overview: { target: [0, 1.25, 0], direction: [0, 0.36, 1], halfWidth: 4.6, halfHeight: 2.5 },
   about: { target: [-2.9, 0.2, 0.7], direction: [0.12, 1.15, 0.85], halfWidth: 1.15, halfHeight: 0.95 },
-  experience: { target: [3.1, 0.95, -0.6], direction: [-0.12, 0.34, 1], halfWidth: 1.75, halfHeight: 1.3 },
+  experience: { target: [3.1, 1.05, -0.6], direction: [-0.12, 0.34, 1], halfWidth: 1.9, halfHeight: 1.4 },
   projects: { target: [0.08, 0.9, 0], direction: [0, 0.3, 1], halfWidth: 1.55, halfHeight: 1.6 },
   contact: { target: [-1.55, 0.6, 1.45], direction: [-0.1, 0.28, 1], halfWidth: 0.65, halfHeight: 0.8 },
 };

@@ -1,8 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { Euler, Mesh, PerspectiveCamera, Vector3, type Object3D } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import { stationIds } from '../src/content/stations.ts';
 import { cameraFrame, poseAt } from '../src/world/framing.ts';
 import { stageLayout } from '../src/world/layout.ts';
-import { stationPoses } from '../src/world/poses.ts';
+import { modelUrl, surfaces } from '../src/world/model/pieces.ts';
+import { deskLayout, stationPoses, type Pose, type Vector } from '../src/world/poses.ts';
 
 const viewports = [
   [360, 740],
@@ -75,5 +79,91 @@ describe('cameraFrame', () => {
     const { offsetX, offsetY } = cameraFrame(poseAt(0), { width: 1440, height: 900 }, free, fov);
     expect(1440 / 2 - offsetX).toBeCloseTo(free.x + free.width / 2);
     expect(900 / 2 - offsetY).toBeCloseTo(free.y + free.height / 2);
+  });
+});
+
+/** ชี้แล้ววัตถุขยาย 1.04 เท่ารอบจุดวาง (Hotspot) ส่วนที่ขยายแล้วก็ต้องยังอยู่ในพื้นที่ว่าง */
+const hoverScale = 1.04;
+
+const hovered = (points: Vector3[], origin: Vector) =>
+  points.map((point) => point.clone().sub(new Vector3(...origin)).multiplyScalar(hoverScale).add(new Vector3(...origin)));
+
+/** จุดยอดทุกจุดของชิ้นในโมเดลจริง (public/models/desk.glb) ในพิกัดโลก */
+async function modelPoints(name: string) {
+  const bytes = readFileSync(new URL(`../public${modelUrl}`, import.meta.url));
+  const glb = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  const scene = await new Promise<Object3D>((resolve, reject) =>
+    new GLTFLoader().parse(glb, '', (gltf) => resolve(gltf.scene), reject),
+  );
+  scene.updateMatrixWorld(true);
+  const points: Vector3[] = [];
+  scene.getObjectByName(name)!.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    const position = object.geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      points.push(new Vector3().fromBufferAttribute(position, i).applyMatrix4(object.matrixWorld));
+    }
+  });
+  return points;
+}
+
+/** มุมของกรอบรูปชั่วคราว (ตรงกับ Frame ใน DeskObjects.tsx: หมุนตามโต๊ะ เอนหลัง 0.1) */
+function framePoints(picture: keyof typeof surfaces, position: Vector, turn: number) {
+  const [width, height] = surfaces[picture].size;
+  const half = new Vector3((width + 0.14) / 2, (height + 0.14) / 2, 0.05);
+  const points: Vector3[] = [];
+  for (const x of [-1, 1]) {
+    for (const y of [-1, 1]) {
+      for (const z of [-1, 1]) {
+        points.push(
+          new Vector3(x * half.x, y * half.y, z * half.z)
+            .applyEuler(new Euler(-0.1, 0, 0))
+            .add(new Vector3(0, height / 2 + 0.07, 0))
+            .applyEuler(new Euler(0, turn, 0))
+            .add(new Vector3(...position)),
+        );
+      }
+    }
+  }
+  return points;
+}
+
+/** กรอบบนจอ (พิกเซล) ที่จุดทั้งหมดกินพื้นที่ แบบเดียวกับ CameraRig: มุมมอง 35° เลื่อนภาพให้อยู่กลางพื้นที่ว่าง */
+function screenBounds(points: Vector3[], pose: Pose, width: number, height: number) {
+  const { free } = stageLayout(width, height);
+  const { distance, offsetX, offsetY } = cameraFrame(pose, { width, height }, free, fov);
+  const camera = new PerspectiveCamera(fov, width / height, 0.1, 200);
+  const target = new Vector3(...pose.target);
+  camera.position.copy(target).addScaledVector(new Vector3(...pose.direction).normalize(), distance);
+  camera.lookAt(target);
+  camera.setViewOffset(width, height, offsetX, offsetY, width, height);
+  camera.updateMatrixWorld();
+  const pixels = points.map((point) => {
+    const ndc = point.clone().project(camera);
+    return { x: ((ndc.x + 1) / 2) * width, y: ((1 - ndc.y) / 2) * height };
+  });
+  return {
+    free,
+    left: Math.min(...pixels.map((p) => p.x)),
+    right: Math.max(...pixels.map((p) => p.x)),
+    top: Math.min(...pixels.map((p) => p.y)),
+    bottom: Math.max(...pixels.map((p) => p.y)),
+  };
+}
+
+describe('experience station framing', () => {
+  it.each(viewports)('shows the whole rack and both frames, even when hovered, at %ix%i', async (width, height) => {
+    const pieces = {
+      rack: hovered(await modelPoints('rack'), deskLayout.rack),
+      'frame-competition': hovered(framePoints('frame-competition-picture', deskLayout.frameLeft, 0.2), deskLayout.frameLeft),
+      'frame-internship': hovered(framePoints('frame-internship-picture', deskLayout.frameRight, -0.28), deskLayout.frameRight),
+    };
+    for (const [name, points] of Object.entries(pieces)) {
+      const { free, left, right, top, bottom } = screenBounds(points, stationPoses.experience, width, height);
+      expect(left, `${name} ล้นซ้าย`).toBeGreaterThanOrEqual(free.x);
+      expect(right, `${name} ล้นขวา`).toBeLessThanOrEqual(free.x + free.width);
+      expect(top, `${name} ล้นบน`).toBeGreaterThanOrEqual(free.y);
+      expect(bottom, `${name} ล้นล่าง`).toBeLessThanOrEqual(free.y + free.height);
+    }
   });
 });
