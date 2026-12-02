@@ -1,4 +1,13 @@
 /** สร้างไฟล์ GLB ขนาดเล็กในเทสต์ แทนโมเดลจริงที่ยังไม่มี */
+import type { Object3D } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+/** เปิด GLB ด้วย loader ตัวเดียวกับเว็บ */
+export function parseGlb(glb: ArrayBuffer) {
+  return new Promise<Object3D>((resolve, reject) => {
+    new GLTFLoader().parse(glb, '', (gltf) => resolve(gltf.scene), reject);
+  });
+}
 
 type Vec3 = [number, number, number];
 

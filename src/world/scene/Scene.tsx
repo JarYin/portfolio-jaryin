@@ -2,18 +2,17 @@ import { ContactShadows, PerformanceMonitor, useTexture } from '@react-three/dre
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect, useState, type RefObject } from 'react';
 import { projects } from '../../content/portfolio.ts';
-import type { StationId } from '../../content/stations.ts';
 import type { Language, Project } from '../../content/types.ts';
 import type { Rect } from '../layout.ts';
 import CameraRig from './CameraRig.tsx';
-import { Cloud, Computer, Desk, Frames, Notebook, Phone, ServerRack } from './DeskObjects.tsx';
+import DeskPieces, { type DeskTarget } from './DeskPieces.tsx';
 
 interface Props {
   progress: RefObject<{ value: number }>;
   free: Rect;
   screenImage: Project['image'];
   language: Language;
-  onSelect: (object: StationId | 'cloud') => void;
+  onSelect: (object: DeskTarget) => void;
   onFail: () => void;
 }
 
@@ -54,13 +53,7 @@ export default function Scene({ progress, free, screenImage, language, onSelect,
       <hemisphereLight args={['#ffffff', '#a9bde8', 2.15]} />
       <directionalLight position={[-4, 7, 6]} intensity={1.25} />
 
-      <Desk />
-      <Computer image={screenImage} onSelect={() => onSelect('projects')} />
-      <Notebook onSelect={() => onSelect('about')} />
-      <ServerRack onSelect={() => onSelect('experience')} />
-      <Frames onSelect={() => onSelect('experience')} />
-      <Phone language={language} onSelect={() => onSelect('contact')} />
-      <Cloud still={still} onSelect={() => onSelect('cloud')} />
+      <DeskPieces screenImage={screenImage} language={language} still={still} onSelect={onSelect} />
 
       {/* เงานุ่มใต้วัตถุและใต้โต๊ะ คำนวณครั้งเดียวเพราะวัตถุไม่ย้ายที่ */}
       <ContactShadows frames={1} position={[0, 0.006, 0]} scale={12} far={2.4} blur={2.2} opacity={0.32} color="#1e3a8a" />
