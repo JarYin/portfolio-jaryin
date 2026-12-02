@@ -178,3 +178,14 @@ describe('about station framing', () => {
     expect(bottom, 'notebook ล้นล่าง').toBeLessThanOrEqual(free.y + free.height);
   });
 });
+
+describe('contact station framing', () => {
+  it.each(viewports)('shows the whole phone and its dock, even when hovered, at %ix%i', async (width, height) => {
+    const points = hovered(await modelPoints('phone'), deskLayout.phone);
+    const { free, left, right, top, bottom } = screenBounds(points, stationPoses.contact, width, height);
+    expect(left, 'phone ล้นซ้าย').toBeGreaterThanOrEqual(free.x);
+    expect(right, 'phone ล้นขวา').toBeLessThanOrEqual(free.x + free.width);
+    expect(top, 'phone ล้นบน').toBeGreaterThanOrEqual(free.y);
+    expect(bottom, 'phone ล้นล่าง').toBeLessThanOrEqual(free.y + free.height);
+  });
+});
