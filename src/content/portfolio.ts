@@ -179,6 +179,7 @@ export const projects: Project[] = [
   },
   {
     id: 'weather-station',
+    topic: 'weather',
     title: 'Intelligence Weather Station',
     description: {
       en: 'Weather website for Chiang Mai Technical College that uses the Meteorological Department’s dataset and a Random Forest model to predict tomorrow’s weather.',
@@ -223,6 +224,7 @@ export const projects: Project[] = [
   },
   {
     id: 'weather-hub',
+    topic: 'weather',
     title: 'Weather Hub',
     description: {
       en: 'Real-time weather updates and forecasts for many locations, using data from Open-Meteo.',

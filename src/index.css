@@ -52,7 +52,32 @@
   }
 }
 
+@layer base {
+  /* เปิดกล่องภาพขยายอยู่: ไม่ให้หน้าข้างหลังเลื่อนไปจุดอื่น */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* โลก 3D: เลื่อนทีละจุด ให้กล้อง (GSAP) เป็นคนทำให้นุ่มนวล */
+  html.world {
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: 0;
+    scroll-behavior: auto;
+  }
+}
+
 @layer components {
+  .station {
+    height: 100svh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* จุดสุดท้ายสูงเต็มจอเสมอ เพื่อให้เลื่อนถึงได้แม้แถบที่อยู่ของมือถือหุบ */
+  .station:last-child {
+    height: 100lvh;
+  }
+
   .button {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors;
   }

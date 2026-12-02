@@ -57,6 +57,8 @@ export interface Project {
   description: Localized;
   image: { src: string; width: number; height: number };
   technologies: string[];
+  /** ใช้จัดกลุ่มในโลก 3D: ก้อนเมฆพาไปดูโปรเจกต์สภาพอากาศ */
+  topic?: 'weather';
   inProgress?: boolean;
   github: string;
   /** ไม่ใส่ = ไม่แสดงปุ่มดูเว็บจริง */

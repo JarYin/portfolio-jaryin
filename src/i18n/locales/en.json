@@ -8,7 +8,8 @@
     "about": "About",
     "experience": "Experience",
     "projects": "Projects",
-    "contact": "Contact"
+    "contact": "Contact",
+    "overview": "Overview"
   },
   "language": {
     "label": "Language"
@@ -36,7 +37,12 @@
   },
   "projects": {
     "title": "Projects",
-    "inProgress": "In progress"
+    "inProgress": "In progress",
+    "all": "All",
+    "weather": "Weather",
+    "filter": "Filter projects",
+    "previous": "Previous project",
+    "next": "Next project"
   },
   "contact": {
     "title": "Contact",
@@ -46,5 +52,18 @@
     "title": "Resume",
     "sheetTitle": "Resume of Panachon Kumnuengpanadon",
     "hint": "Select the page to enlarge it."
+  },
+  "mode": {
+    "quick": "Quick read",
+    "world": "Open 3D world"
+  },
+  "world": {
+    "loading": "Loading the 3D world…",
+    "hint": "Scroll to explore, or select an object on the desk.",
+    "next": "Next: {{name}}",
+    "previous": "Previous station",
+    "collapse": "Hide panel",
+    "expand": "Show panel",
+    "scene": "3D desk with a computer, notebook, server rack, certificates, phone and cloud"
   }
 }
