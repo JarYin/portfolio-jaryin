@@ -39,9 +39,11 @@ const aspectTolerance = 0.03;
  */
 const pieceFrameMargin = 1.5;
 
-/** extension ที่ GLTFLoader ของ three.js เปิดเองได้ ไม่ต้องโหลดตัวถอดรหัสเพิ่ม (วัสดุถูกแทนด้วยผิวดินปั้นอยู่แล้ว) */
-const supportedExtension = (name: string) =>
-  name.startsWith('KHR_materials_') || name === 'KHR_mesh_quantization' || name === 'KHR_lights_punctual';
+/**
+ * extension ที่ยอมให้มีในไฟล์: เฉพาะที่ไฟล์ส่งออกจาก Blender ใช้จริง (ตอนนี้ไม่มีเลย)
+ * จะเพิ่มต้องเป็นตัวที่ GLTFLoader ของ three.js เปิดเองได้ ไม่ต้องโหลดตัวถอดรหัสเพิ่ม
+ */
+const allowedExtensions: readonly string[] = [];
 
 interface GltfJson {
   buffers?: { uri?: string }[];
@@ -191,7 +193,7 @@ export async function checkModel(glb: ArrayBuffer): Promise<ModelProblem[]> {
   if (uris.some((uri) => !uri.startsWith('data:'))) report('external-uri', 'file', `อ้างไฟล์ภายนอก: ${uris.join(', ')}`);
   if (json.images?.length || json.textures?.length) report('texture', 'file', 'มีภาพ texture ในโมเดล');
   for (const extension of json.extensionsUsed ?? []) {
-    if (!supportedExtension(extension)) report('extension', extension, 'เว็บเปิดเองไม่ได้ ต้องใช้ตัวถอดรหัสเพิ่ม');
+    if (!allowedExtensions.includes(extension)) report('extension', extension, 'ไม่อยู่ในข้อตกลง (อาจต้องใช้ตัวถอดรหัสเพิ่ม)');
   }
   // ไฟล์ที่ต้องพึ่งของภายนอก loader จะพยายามโหลดหรือเปิดไม่ได้ ตรวจต่อไม่ได้ความ
   if (problems.some(({ rule }) => rule !== 'file-size')) return problems;
@@ -217,18 +219,18 @@ export async function checkModel(glb: ArrayBuffer): Promise<ModelProblem[]> {
   }
 
   for (const piece of pieceNames) {
-    const node = scene.getObjectByName(piece);
-    if (!node) report('missing-node', piece, 'ไม่มี node ชื่อนี้ในไฟล์');
-    else if (!insideFrame(node, piece, pieceFrameMargin)) {
+    const pieceNode = scene.getObjectByName(piece);
+    if (!pieceNode) report('missing-node', piece, 'ไม่มี node ชื่อนี้ในไฟล์');
+    else if (!insideFrame(pieceNode, piece, pieceFrameMargin)) {
       report('out-of-frame', piece, `ขนาดหรือตำแหน่งล้นกรอบกล้องของจุด ${pieceStation(piece)}`);
     }
     for (const name of surfacesOf(piece)) {
-      const node = scene.getObjectByName(name);
-      if (!node) {
+      const surfaceNode = scene.getObjectByName(name);
+      if (!surfaceNode) {
         report('missing-node', name, 'ไม่มี node ชื่อนี้ในไฟล์');
         continue;
       }
-      const problem = checkSurface(node, name);
+      const problem = checkSurface(surfaceNode, name);
       if (problem) report(problem[0], name, problem[1]);
     }
   }

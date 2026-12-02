@@ -112,10 +112,14 @@ describe('checkModel file budget and portability', () => {
     },
   );
 
-  it('allows the material extensions Blender adds, since the web replaces materials anyway', async () => {
-    const glb = buildGlb(deskNodes(), { extensionsUsed: ['KHR_materials_specular', 'KHR_materials_ior'] });
-    expect(await checkModel(glb)).toEqual([]);
-  });
+  // ไฟล์ที่ส่งออกจาก Blender ตอนนี้ไม่ใช้ extension เลย ของใหม่ต้องเพิ่มในข้อตกลงอย่างตั้งใจ
+  it.each(['KHR_materials_specular', 'KHR_mesh_quantization'])(
+    'rejects %s, which the current export does not use, even though three.js opens it',
+    async (extension) => {
+      const glb = buildGlb(deskNodes(), { extensionsUsed: [extension] });
+      expect(rulesOf(await checkModel(glb))).toEqual([`extension:${extension}`]);
+    },
+  );
 
   it('reports a file that is not a GLB', async () => {
     const problems = await checkModel(new TextEncoder().encode('not a model').buffer);
