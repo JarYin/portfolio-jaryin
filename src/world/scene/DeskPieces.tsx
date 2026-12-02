@@ -3,8 +3,7 @@
  * ระหว่างโหลดและเมื่อโหลดโมเดลไม่สำเร็จ (รวมถึงโมเดลขาดชิ้น) แสดงรูปทรงชั่วคราวทั้งชุด ไม่พาไปโหมดอ่านเร็ว
  */
 import { useLoader } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo } from 'react';
-import { Mesh, type Material, type Object3D } from 'three';
+import { Suspense, useMemo } from 'react';
 // ใช้ GLTFLoader ของ three.js ตรงๆ ไม่ใช้ useGLTF ของ drei ซึ่งตั้งตัวถอดรหัส Draco จากเว็บภายนอกไว้
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import ErrorBoundary from '../../components/ErrorBoundary.tsx';
@@ -75,17 +74,7 @@ function surfaceImage(name: SurfaceName, { screenImage, language }: DeskProps) {
   return image ?? null;
 }
 
-const materialsOf = (root: Object3D) => {
-  const materials: Material[] = [];
-  root.traverse((object) => {
-    if (object instanceof Mesh) materials.push(...[object.material].flat());
-  });
-  return materials;
-};
-
 function ModelPiece({ piece, name, ...props }: DeskProps & { piece: BoundPiece; name: PieceName }) {
-  // วัสดุผิวดินปั้นสร้างใหม่ทุกครั้งที่ผูก จึงต้องคืนหน่วยความจำเอง (geometry เป็นของโมเดลที่โหลดไว้)
-  useEffect(() => () => materialsOf(piece.body).forEach((material) => material.dispose()), [piece]);
 
   const pictures = Object.entries(piece.surfaces).map(([surfaceName, mesh]) => {
     const image = surfaceImage(surfaceName as SurfaceName, props);

@@ -73,6 +73,22 @@ describe('bindPiece (model node to scene piece)', () => {
     const scene = await parseGlb(buildGlb(deskNodes().filter((node) => node.name !== 'cloud')));
     expect(bindPiece(scene, 'cloud')).toBeNull();
   });
+
+  // ทุกการผูกใช้วัสดุผิวดินปั้นชุดเดียวกันต่อโมเดลที่โหลด จึงไม่มีวัสดุให้คืนเมื่อชิ้นหายจากฉาก
+  it('shares the clay materials between binds of the same model', async () => {
+    const scene = await parseGlb(buildGlb(deskNodes()));
+    const materialsOf = (root: Object3D) => {
+      const found: unknown[] = [];
+      root.traverse((object) => {
+        if (object instanceof Mesh) found.push(object.material);
+      });
+      return found;
+    };
+    const first = materialsOf(bindPiece(scene, 'computer')!.body);
+    const second = materialsOf(bindPiece(scene, 'computer')!.body);
+    expect(second).toHaveLength(first.length);
+    second.forEach((material, index) => expect(material).toBe(first[index]));
+  });
 });
 
 describe('bindDesk (whole model to scene pieces)', () => {

@@ -13,11 +13,24 @@ export interface BoundPiece {
   surfaces: Partial<Record<SurfaceName, Mesh>>;
 }
 
-const toClay = (material: Material) =>
-  new MeshStandardMaterial({
-    color: 'color' in material && material.color instanceof Color ? material.color : '#ffffff',
-    ...clayFinish,
-  });
+/**
+ * วัสดุผิวดินปั้นหนึ่งชุดต่อวัสดุในโมเดลที่โหลด ใช้ร่วมกันทุกครั้งที่ผูก
+ * จึงอยู่นานเท่าโมเดล (loader เก็บไว้ทั้งแอป) เหมือน geometry ไม่มีวัสดุให้คืนเมื่อชิ้นหายจากฉาก
+ * และ StrictMode ที่เรียกผูกซ้ำก็ไม่สร้างวัสดุเพิ่ม
+ */
+const clayOf = new WeakMap<Material, MeshStandardMaterial>();
+
+function toClay(material: Material) {
+  let clay = clayOf.get(material);
+  if (!clay) {
+    clay = new MeshStandardMaterial({
+      color: 'color' in material && material.color instanceof Color ? material.color : '#ffffff',
+      ...clayFinish,
+    });
+    clayOf.set(material, clay);
+  }
+  return clay;
+}
 
 function firstMesh(object: Object3D) {
   let found: Mesh | null = null;
@@ -27,7 +40,7 @@ function firstMesh(object: Object3D) {
   return found as Mesh | null;
 }
 
-/** ไม่แก้โมเดลที่โหลดมา (loader เก็บไว้ใช้ซ้ำ) สร้างชิ้นใหม่ทุกครั้ง แต่ใช้ geometry ร่วมกัน */
+/** ไม่แก้โมเดลที่โหลดมา (loader เก็บไว้ใช้ซ้ำ) สร้างชิ้นใหม่ทุกครั้ง แต่ใช้ geometry และวัสดุร่วมกัน */
 export function bindPiece(scene: Object3D, name: PieceName): BoundPiece | null {
   const node = scene.getObjectByName(name);
   if (!node) return null;
