@@ -167,3 +167,14 @@ describe('experience station framing', () => {
     }
   });
 });
+
+describe('about station framing', () => {
+  it.each(viewports)('shows the whole notebook and its pen, even when hovered, at %ix%i', async (width, height) => {
+    const points = hovered(await modelPoints('notebook'), deskLayout.notebook);
+    const { free, left, right, top, bottom } = screenBounds(points, stationPoses.about, width, height);
+    expect(left, 'notebook ล้นซ้าย').toBeGreaterThanOrEqual(free.x);
+    expect(right, 'notebook ล้นขวา').toBeLessThanOrEqual(free.x + free.width);
+    expect(top, 'notebook ล้นบน').toBeGreaterThanOrEqual(free.y);
+    expect(bottom, 'notebook ล้นล่าง').toBeLessThanOrEqual(free.y + free.height);
+  });
+});
