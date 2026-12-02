@@ -3,6 +3,8 @@ import { Component, type ReactNode } from 'react';
 interface Props {
   children: ReactNode;
   onError: () => void;
+  /** สิ่งที่แสดงแทนเมื่อพัง (ไม่ระบุ = ไม่แสดงอะไร) */
+  fallback?: ReactNode;
 }
 
 export default class ErrorBoundary extends Component<Props, { failed: boolean }> {
@@ -17,6 +19,6 @@ export default class ErrorBoundary extends Component<Props, { failed: boolean }>
   }
 
   render() {
-    return this.state.failed ? null : this.props.children;
+    return this.state.failed ? (this.props.fallback ?? null) : this.props.children;
   }
 }

@@ -1,12 +1,13 @@
-/** วัตถุบนโต๊ะแบบรูปทรงง่ายๆ (เฟส 2) เฟส 3 จะแทนด้วยโมเดลจาก Blender */
-import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
-import type { Group } from 'three';
-import { competition, jobs, profile } from '../../content/portfolio.ts';
-import type { Certificate, Language, Project } from '../../content/types.ts';
+/**
+ * รูปทรงชั่วคราวของวัตถุบนโต๊ะ (เฟส 2) หนึ่ง component ต่อหนึ่งชิ้นในโมเดล
+ * ใช้แทนทั้งชุดระหว่างโหลดหรือเมื่อโหลดโมเดลไม่สำเร็จเท่านั้น
+ */
+import { profile } from '../../content/portfolio.ts';
+import type { Language, Project } from '../../content/types.ts';
+import { frameCertificates, surfaces, type FrameName } from '../model/pieces.ts';
 import { deskLayout, type Vector } from '../poses.ts';
 import { colors } from './palette.ts';
-import { Block, Clay, Hotspot, Picture } from './parts.tsx';
+import { Block, Clay, Drift, Hotspot, Picture } from './parts.tsx';
 
 export function Desk() {
   return (
@@ -17,8 +18,6 @@ export function Desk() {
   );
 }
 
-const screenSize: [number, number] = [2.3, 1.42];
-
 export function Computer({ image, onSelect }: { image: Project['image']; onSelect: () => void }) {
   return (
     <Hotspot position={deskLayout.computer} onSelect={onSelect}>
@@ -26,7 +25,7 @@ export function Computer({ image, onSelect }: { image: Project['image']; onSelec
       <Block size={[0.36, 0.55, 0.28]} color={colors.sky} position={[0, 0.34, -0.05]} />
       <Block size={[2.6, 1.76, 0.42]} radius={0.2} color={colors.sky} position={[0, 1.43, 0]} />
       <Block size={[2.42, 1.54, 0.08]} radius={0.04} color={colors.navy} position={[0, 1.45, 0.19]} />
-      <Picture src={image.src} imageSize={image} size={screenSize} position={[0, 1.45, 0.236]} />
+      <Picture src={image.src} imageSize={image} size={surfaces['computer-screen'].size} position={[0, 1.45, 0.236]} />
       <mesh position={[1.05, 0.62, 0.22]}>
         <sphereGeometry args={[0.035, 16, 16]} />
         <meshBasicMaterial color={colors.blue} />
@@ -84,25 +83,19 @@ export function ServerRack({ onSelect }: { onSelect: () => void }) {
   );
 }
 
-function Frame({ certificate, position, turn }: { certificate: Certificate; position: Vector; turn: number }) {
-  const width = 0.9;
-  const height = (width * certificate.height) / certificate.width;
+/** มุมหันของกรอบรูปแต่ละอัน */
+const frameTurn: Record<FrameName, number> = { 'frame-competition': 0.2, 'frame-internship': -0.28 };
+
+export function Frame({ name, onSelect }: { name: FrameName; onSelect: () => void }) {
+  const certificate = frameCertificates[name];
+  if (!certificate) return null;
+  const [width, height] = surfaces[`${name}-picture`].size;
   return (
-    <group position={position} rotation={[0, turn, 0]}>
+    <Hotspot position={deskLayout[name]} rotation={[0, frameTurn[name], 0]} onSelect={onSelect}>
       <group position={[0, height / 2 + 0.07, 0]} rotation={[-0.1, 0, 0]}>
         <Block size={[width + 0.14, height + 0.14, 0.1]} radius={0.04} color={colors.white} />
         <Picture src={certificate.image} imageSize={certificate} size={[width, height]} position={[0, 0, 0.056]} />
       </group>
-    </group>
-  );
-}
-
-export function Frames({ onSelect }: { onSelect: () => void }) {
-  const internship = jobs.find((job) => job.certificate)?.certificate;
-  return (
-    <Hotspot position={[0, 0, 0]} onSelect={onSelect}>
-      <Frame certificate={competition.certificate} position={deskLayout.frameLeft} turn={0.2} />
-      {internship && <Frame certificate={internship} position={deskLayout.frameRight} turn={-0.28} />}
     </Hotspot>
   );
 }
@@ -115,21 +108,13 @@ export function Phone({ language, onSelect }: { language: Language; onSelect: ()
       <group position={[0, 0.62, 0]} rotation={[-0.16, 0, 0]}>
         <Block size={[0.62, 1.08, 0.1]} radius={0.05} color={colors.navy} />
         {/* หน้าจอแสดงส่วนบนของใบเรซูเม่ */}
-        <Picture src={sheet.image} imageSize={sheet} size={phoneScreen} position={[0, 0, 0.056]} />
+        <Picture src={sheet.image} imageSize={sheet} size={surfaces['phone-screen'].size} position={[0, 0, 0.056]} />
       </group>
     </Hotspot>
   );
 }
 
-const phoneScreen: [number, number] = [0.54, 0.98];
-
 export function Cloud({ onSelect, still }: { onSelect: () => void; still: boolean }) {
-  const drift = useRef<Group>(null);
-
-  useFrame(({ clock }) => {
-    if (!still) drift.current!.position.y = Math.sin(clock.elapsedTime * 1.1) * 0.08;
-  });
-
   const puffs: [Vector, number][] = [
     [[0, 0, 0], 0.46],
     [[0.46, -0.1, 0], 0.34],
@@ -139,14 +124,14 @@ export function Cloud({ onSelect, still }: { onSelect: () => void; still: boolea
 
   return (
     <Hotspot position={deskLayout.cloud} onSelect={onSelect}>
-      <group ref={drift}>
+      <Drift still={still}>
         {puffs.map(([position, radius]) => (
           <mesh key={position.join()} position={position}>
             <sphereGeometry args={[radius, 32, 24]} />
             <Clay color="#eaf1ff" />
           </mesh>
         ))}
-      </group>
+      </Drift>
     </Hotspot>
   );
 }

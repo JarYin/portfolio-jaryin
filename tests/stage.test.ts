@@ -1,8 +1,11 @@
+import { Mesh, PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { stationIds } from '../src/content/stations.ts';
 import { cameraFrame, poseAt } from '../src/world/framing.ts';
 import { stageLayout } from '../src/world/layout.ts';
-import { stationPoses } from '../src/world/poses.ts';
+import type { PieceName } from '../src/world/model/pieces.ts';
+import { stationPoses, type Pose } from '../src/world/poses.ts';
+import { exportedModel } from './support/glb.ts';
 
 const viewports = [
   [360, 740],
@@ -75,5 +78,115 @@ describe('cameraFrame', () => {
     const { offsetX, offsetY } = cameraFrame(poseAt(0), { width: 1440, height: 900 }, free, fov);
     expect(1440 / 2 - offsetX).toBeCloseTo(free.x + free.width / 2);
     expect(900 / 2 - offsetY).toBeCloseTo(free.y + free.height / 2);
+  });
+});
+
+/** จุดยอดทุกจุดของชิ้นในโมเดลจริง (public/models/desk.glb) ในพิกัดโลก */
+async function modelPoints(name: PieceName) {
+  const piece = (await exportedModel()).getObjectByName(name);
+  expect(piece, `ไม่มี ${name} ในโมเดล`).toBeDefined();
+  const points: Vector3[] = [];
+  piece!.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    const position = object.geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      points.push(new Vector3().fromBufferAttribute(position, i).applyMatrix4(object.matrixWorld));
+    }
+  });
+  return points;
+}
+
+/** ชี้แล้ววัตถุขยาย 1.04 เท่ารอบจุดวางของ Hotspot (ตำแหน่ง node ในโลก ตาม bindPiece) */
+const hoverScale = 1.04;
+
+async function hoveredPiece(name: PieceName, lift = 0) {
+  const pivot = (await exportedModel()).getObjectByName(name)!.getWorldPosition(new Vector3());
+  return (await modelPoints(name)).map((point) =>
+    point.clone().setY(point.y + lift).sub(pivot).multiplyScalar(hoverScale).add(pivot),
+  );
+}
+
+/** กรอบบนจอ (พิกเซล) ที่จุดทั้งหมดกินพื้นที่ แบบเดียวกับ CameraRig: มุมมอง 35° เลื่อนภาพให้อยู่กลางพื้นที่ว่าง */
+function screenBounds(points: Vector3[], pose: Pose, width: number, height: number) {
+  const { free } = stageLayout(width, height);
+  const { distance, offsetX, offsetY } = cameraFrame(pose, { width, height }, free, fov);
+  const camera = new PerspectiveCamera(fov, width / height, 0.1, 200);
+  const target = new Vector3(...pose.target);
+  camera.position.copy(target).addScaledVector(new Vector3(...pose.direction).normalize(), distance);
+  camera.lookAt(target);
+  camera.setViewOffset(width, height, offsetX, offsetY, width, height);
+  camera.updateMatrixWorld();
+  const pixels = points.map((point) => {
+    const ndc = point.clone().project(camera);
+    return { x: ((ndc.x + 1) / 2) * width, y: ((1 - ndc.y) / 2) * height };
+  });
+  return {
+    free,
+    left: Math.min(...pixels.map((p) => p.x)),
+    right: Math.max(...pixels.map((p) => p.x)),
+    top: Math.min(...pixels.map((p) => p.y)),
+    bottom: Math.max(...pixels.map((p) => p.y)),
+  };
+}
+
+/** จุดทั้งหมดอยู่ในพื้นที่ว่างของจอครบทั้งสี่ด้าน */
+function expectInsideFree(name: string, points: Vector3[], pose: Pose, width: number, height: number) {
+  const { free, left, right, top, bottom } = screenBounds(points, pose, width, height);
+  expect(left, `${name} ล้นซ้าย`).toBeGreaterThanOrEqual(free.x);
+  expect(right, `${name} ล้นขวา`).toBeLessThanOrEqual(free.x + free.width);
+  expect(top, `${name} ล้นบน`).toBeGreaterThanOrEqual(free.y);
+  expect(bottom, `${name} ล้นล่าง`).toBeLessThanOrEqual(free.y + free.height);
+}
+
+describe('experience station framing', () => {
+  it.each(viewports)('shows the whole rack and both frames, even when hovered, at %ix%i', async (width, height) => {
+    for (const name of ['rack', 'frame-competition', 'frame-internship'] as const) {
+      expectInsideFree(name, await hoveredPiece(name), stationPoses.experience, width, height);
+    }
+  });
+});
+
+describe('about station framing', () => {
+  it.each(viewports)('shows the whole notebook and its pen, even when hovered, at %ix%i', async (width, height) => {
+    expectInsideFree('notebook', await hoveredPiece('notebook'), stationPoses.about, width, height);
+  });
+});
+
+describe('projects station framing', () => {
+  it.each(viewports)('shows the whole computer with its keyboard and mouse, even when hovered, at %ix%i', async (width, height) => {
+    const computer = (await exportedModel()).getObjectByName('computer')!;
+    expect(computer.getObjectByName('computer-keyboard'), 'ไม่มีคีย์บอร์ด').toBeDefined();
+    expect(computer.getObjectByName('computer-mouse'), 'ไม่มีเมาส์').toBeDefined();
+    expectInsideFree('computer', await hoveredPiece('computer'), stationPoses.projects, width, height);
+  });
+});
+
+describe('contact station framing', () => {
+  it.each(viewports)('shows the whole phone and its dock, even when hovered, at %ix%i', async (width, height) => {
+    expectInsideFree('phone', await hoveredPiece('phone'), stationPoses.contact, width, height);
+  });
+});
+
+/** ก้อนเมฆลอยขึ้นลง ±0.08 (Drift) ซ้อนอยู่ใน Hotspot จึงขยายรอบจุดวางทั้งที่ลอยอยู่ */
+const driftAmplitude = 0.08;
+
+describe('overview station framing', () => {
+  it.each(viewports)('shows the whole cloud and its raindrops, even when drifting and hovered, at %ix%i', async (width, height) => {
+    for (const drift of [-driftAmplitude, driftAmplitude]) {
+      expectInsideFree('cloud', await hoveredPiece('cloud', drift), stationPoses.overview, width, height);
+    }
+  });
+
+  it.each(viewports)('shows every piece on the desk, even when hovered, at %ix%i', async (width, height) => {
+    for (const name of ['computer', 'notebook', 'rack', 'frame-competition', 'frame-internship', 'phone'] as const) {
+      expectInsideFree(name, await hoveredPiece(name), stationPoses.overview, width, height);
+    }
+  });
+
+  // โต๊ะเป็นฉากหลัง กว้างกว่ากรอบจึงล้นซ้ายขวาได้ แต่ขอบหน้าโต๊ะต้องเห็น ไม่จมใต้แผงด้านล่าง
+  it.each(viewports)('shows the front edge of the desk at %ix%i', async (width, height) => {
+    const { free, top, bottom } = screenBounds(await modelPoints('desk'), stationPoses.overview, width, height);
+    expect(top, 'desk ล้นบน').toBeGreaterThanOrEqual(free.y);
+    expect(bottom, 'ขอบหน้าโต๊ะล้นล่าง').toBeLessThanOrEqual(free.y + free.height);
   });
 });
