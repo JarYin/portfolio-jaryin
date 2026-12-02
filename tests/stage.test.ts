@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { Euler, Mesh, PerspectiveCamera, Vector3, type Object3D } from 'three';
+import { Mesh, PerspectiveCamera, Vector3, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import { stationIds } from '../src/content/stations.ts';
 import { cameraFrame, poseAt } from '../src/world/framing.ts';
 import { stageLayout } from '../src/world/layout.ts';
-import { modelUrl, surfaces } from '../src/world/model/pieces.ts';
+import { modelUrl } from '../src/world/model/pieces.ts';
 import { deskLayout, stationPoses, type Pose, type Vector } from '../src/world/poses.ts';
 
 const viewports = [
@@ -107,27 +107,6 @@ async function modelPoints(name: string) {
   return points;
 }
 
-/** มุมของกรอบรูปชั่วคราว (ตรงกับ Frame ใน DeskObjects.tsx: หมุนตามโต๊ะ เอนหลัง 0.1) */
-function framePoints(picture: keyof typeof surfaces, position: Vector, turn: number) {
-  const [width, height] = surfaces[picture].size;
-  const half = new Vector3((width + 0.14) / 2, (height + 0.14) / 2, 0.05);
-  const points: Vector3[] = [];
-  for (const x of [-1, 1]) {
-    for (const y of [-1, 1]) {
-      for (const z of [-1, 1]) {
-        points.push(
-          new Vector3(x * half.x, y * half.y, z * half.z)
-            .applyEuler(new Euler(-0.1, 0, 0))
-            .add(new Vector3(0, height / 2 + 0.07, 0))
-            .applyEuler(new Euler(0, turn, 0))
-            .add(new Vector3(...position)),
-        );
-      }
-    }
-  }
-  return points;
-}
-
 /** กรอบบนจอ (พิกเซล) ที่จุดทั้งหมดกินพื้นที่ แบบเดียวกับ CameraRig: มุมมอง 35° เลื่อนภาพให้อยู่กลางพื้นที่ว่าง */
 function screenBounds(points: Vector3[], pose: Pose, width: number, height: number) {
   const { free } = stageLayout(width, height);
@@ -155,8 +134,8 @@ describe('experience station framing', () => {
   it.each(viewports)('shows the whole rack and both frames, even when hovered, at %ix%i', async (width, height) => {
     const pieces = {
       rack: hovered(await modelPoints('rack'), deskLayout.rack),
-      'frame-competition': hovered(framePoints('frame-competition-picture', deskLayout.frameLeft, 0.2), deskLayout.frameLeft),
-      'frame-internship': hovered(framePoints('frame-internship-picture', deskLayout.frameRight, -0.28), deskLayout.frameRight),
+      'frame-competition': hovered(await modelPoints('frame-competition'), deskLayout.frameLeft),
+      'frame-internship': hovered(await modelPoints('frame-internship'), deskLayout.frameRight),
     };
     for (const [name, points] of Object.entries(pieces)) {
       const { free, left, right, top, bottom } = screenBounds(points, stationPoses.experience, width, height);

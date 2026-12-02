@@ -25,7 +25,14 @@ export type PieceName = (typeof pieceNames)[number];
  * ชิ้นที่ปั้นเสร็จและเจ้าของ portfolio อนุมัติแล้ว ใช้ node จากโมเดล
  * ชิ้นที่ไม่อยู่ในรายชื่อใช้รูปทรงชั่วคราวต่อไป (ว่าง = ไม่โหลดโมเดลเลย)
  */
-export const deliveredPieces: readonly PieceName[] = ['computer', 'rack', 'notebook', 'phone'];
+export const deliveredPieces: readonly PieceName[] = [
+  'computer',
+  'rack',
+  'notebook',
+  'phone',
+  'frame-competition',
+  'frame-internship',
+];
 
 const internship = jobs.find((job) => job.certificate)?.certificate;
 const frameWidth = 0.9;
