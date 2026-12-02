@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { projects } from '../src/content/portfolio.ts';
 import { coverCrop } from '../src/world/coverCrop.ts';
+import { surfaces } from '../src/world/model/pieces.ts';
 import { swipeStep, visibleProjects, wrapIndex } from '../src/world/projectView.ts';
 
 describe('project browsing', () => {
@@ -41,5 +42,24 @@ describe('coverCrop', () => {
     const crop = coverCrop(1, 1.6);
     expect(crop.repeat).toEqual([1, 0.625]);
     expect(crop.offset[1]).toBeCloseTo(0.375);
+    expect(crop.flipY).toBe(true);
+  });
+
+  // พื้นผิวภาพจากโมเดลใช้พิกัด texture แบบ glTF: ภาพไม่กลับหัว และ v = 0 คือขอบบนของภาพ
+  it('keeps the top of a tall image on a model picture surface', () => {
+    const [screenWidth, screenHeight] = surfaces['computer-screen'].size;
+    const weatherHub = projects.find((project) => project.id === 'weather-hub')!.image;
+    const crop = coverCrop(weatherHub.width / weatherHub.height, screenWidth / screenHeight, 'gltf');
+    expect(crop.flipY).toBe(false);
+    expect(crop.repeat[0]).toBe(1);
+    expect(crop.repeat[1]).toBeCloseTo(0.686, 3);
+    expect(crop.offset).toEqual([0, 0]);
+  });
+
+  it('trims the sides of a wide image on a model picture surface the same way', () => {
+    const crop = coverCrop(2, 1.6, 'gltf');
+    expect(crop.repeat).toEqual([0.8, 1]);
+    expect(crop.offset[0]).toBeCloseTo(0.1);
+    expect(crop.offset[1]).toBe(0);
   });
 });

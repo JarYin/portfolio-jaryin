@@ -106,18 +106,18 @@ function PictureMesh({ src, imageSize, ...place }: PictureProps) {
   const source = useTexture(src);
   const [width, height] = place.size;
   // พิกัด texture ของโมเดลตามแบบ glTF (v = 0 อยู่บน) ส่วนแผ่นของ three.js กลับกัน
-  const flipY = !place.surface;
+  const coordinates = place.surface ? 'gltf' : 'three';
   const texture = useMemo(() => {
     const copy = source.clone();
-    const crop = coverCrop(imageSize.width / imageSize.height, width / height);
+    const crop = coverCrop(imageSize.width / imageSize.height, width / height, coordinates);
     copy.repeat.set(...crop.repeat);
     copy.offset.set(...crop.offset);
-    copy.flipY = flipY;
+    copy.flipY = crop.flipY;
     copy.colorSpace = SRGBColorSpace;
     copy.anisotropy = 4;
     copy.needsUpdate = true;
     return copy;
-  }, [source, imageSize.width, imageSize.height, width, height, flipY]);
+  }, [source, imageSize.width, imageSize.height, width, height, coordinates]);
 
   useEffect(() => () => texture.dispose(), [texture]);
 
