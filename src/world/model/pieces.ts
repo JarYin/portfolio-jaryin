@@ -32,6 +32,7 @@ export const deliveredPieces: readonly PieceName[] = [
   'phone',
   'frame-competition',
   'frame-internship',
+  'cloud',
 ];
 
 const internship = jobs.find((job) => job.certificate)?.certificate;

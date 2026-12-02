@@ -168,3 +168,24 @@ describe('contact station framing', () => {
     expect(bottom, 'phone ล้นล่าง').toBeLessThanOrEqual(free.y + free.height);
   });
 });
+
+/** ก้อนเมฆลอยขึ้นลง ±0.08 (Drift) ซ้อนอยู่ใน Hotspot จึงขยายรอบจุดวางทั้งที่ลอยอยู่ */
+const driftAmplitude = 0.08;
+
+describe('overview station framing', () => {
+  it.each(viewports)('shows the whole cloud and its raindrops, even when drifting and hovered, at %ix%i', async (width, height) => {
+    const points = await modelPoints('cloud');
+    expect(points.length, 'ไม่มีก้อนเมฆในโมเดล').toBeGreaterThan(0);
+    for (const drift of [-driftAmplitude, driftAmplitude]) {
+      const drifted = hovered(
+        points.map((point) => point.clone().setY(point.y + drift)),
+        deskLayout.cloud,
+      );
+      const { free, left, right, top, bottom } = screenBounds(drifted, stationPoses.overview, width, height);
+      expect(left, 'cloud ล้นซ้าย').toBeGreaterThanOrEqual(free.x);
+      expect(right, 'cloud ล้นขวา').toBeLessThanOrEqual(free.x + free.width);
+      expect(top, 'cloud ล้นบน').toBeGreaterThanOrEqual(free.y);
+      expect(bottom, 'cloud ล้นล่าง').toBeLessThanOrEqual(free.y + free.height);
+    }
+  });
+});
