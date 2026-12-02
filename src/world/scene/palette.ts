@@ -5,3 +5,6 @@ export const colors = {
   blue: '#2563eb',
   navy: '#1e3a6e',
 };
+
+/** ผิวดินปั้น: ด้าน ไม่มีความเป็นโลหะ ใช้ทั้งรูปทรงชั่วคราวและโมเดล */
+export const clayFinish = { roughness: 0.92, metalness: 0 };
