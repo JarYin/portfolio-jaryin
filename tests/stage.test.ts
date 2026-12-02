@@ -152,6 +152,15 @@ describe('about station framing', () => {
   });
 });
 
+describe('projects station framing', () => {
+  it.each(viewports)('shows the whole computer with its keyboard and mouse, even when hovered, at %ix%i', async (width, height) => {
+    const computer = (await exportedModel()).getObjectByName('computer')!;
+    expect(computer.getObjectByName('computer-keyboard'), 'ไม่มีคีย์บอร์ด').toBeDefined();
+    expect(computer.getObjectByName('computer-mouse'), 'ไม่มีเมาส์').toBeDefined();
+    expectInsideFree('computer', await hoveredPiece('computer'), stationPoses.projects, width, height);
+  });
+});
+
 describe('contact station framing', () => {
   it.each(viewports)('shows the whole phone and its dock, even when hovered, at %ix%i', async (width, height) => {
     expectInsideFree('phone', await hoveredPiece('phone'), stationPoses.contact, width, height);
