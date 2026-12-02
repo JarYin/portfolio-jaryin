@@ -7,15 +7,22 @@ import { Suspense, useMemo } from 'react';
 // ใช้ GLTFLoader ของ three.js ตรงๆ ไม่ใช้ useGLTF ของ drei ซึ่งตั้งตัวถอดรหัส Draco จากเว็บภายนอกไว้
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import ErrorBoundary from '../../components/ErrorBoundary.tsx';
-import { competition, jobs, profile } from '../../content/portfolio.ts';
-import type { StationId } from '../../content/stations.ts';
+import { profile } from '../../content/portfolio.ts';
 import type { Language, Project } from '../../content/types.ts';
 import { bindDesk, type BoundPiece } from '../model/bindPiece.ts';
-import { modelUrl, pieceNames, surfaces, type PieceName, type SurfaceName } from '../model/pieces.ts';
+import {
+  frameCertificates,
+  modelUrl,
+  pieceNames,
+  pieceTarget,
+  surfaces,
+  type DeskTarget,
+  type FrameName,
+  type PieceName,
+  type SurfaceName,
+} from '../model/pieces.ts';
 import { Cloud, Computer, Desk, Frame, Notebook, Phone, ServerRack } from './DeskObjects.tsx';
 import { Drift, Hotspot, Picture } from './parts.tsx';
-
-export type DeskTarget = StationId | 'cloud';
 
 interface DeskProps {
   screenImage: Project['image'];
@@ -24,18 +31,6 @@ interface DeskProps {
   still: boolean;
   onSelect: (target: DeskTarget) => void;
 }
-
-/** กดชิ้นไหนพาไปไหน (โต๊ะกดไม่ได้) */
-const pieceTarget: Record<PieceName, DeskTarget | null> = {
-  desk: null,
-  computer: 'projects',
-  notebook: 'about',
-  rack: 'experience',
-  'frame-competition': 'experience',
-  'frame-internship': 'experience',
-  phone: 'contact',
-  cloud: 'cloud',
-};
 
 function Placeholder({ name, screenImage, language, still, onSelect }: DeskProps & { name: PieceName }) {
   const select = () => onSelect(pieceTarget[name]!);
@@ -64,18 +59,20 @@ function Placeholders(props: DeskProps) {
 
 /** ภาพที่เว็บใส่บนพื้นผิวแต่ละแห่ง มาจากข้อมูลกลาง ไม่ได้ฝังในโมเดล */
 function surfaceImage(name: SurfaceName, { screenImage, language }: DeskProps) {
-  const internship = jobs.find((job) => job.certificate)?.certificate;
+  const certificateImage = (frame: FrameName) => {
+    const certificate = frameCertificates[frame];
+    return certificate && { src: certificate.image, size: certificate };
+  };
   const image = {
     'computer-screen': { src: screenImage.src, size: screenImage },
     'phone-screen': { src: profile.resume[language].image, size: profile.resume[language] },
-    'frame-competition-picture': { src: competition.certificate.image, size: competition.certificate },
-    'frame-internship-picture': internship && { src: internship.image, size: internship },
+    'frame-competition-picture': certificateImage('frame-competition'),
+    'frame-internship-picture': certificateImage('frame-internship'),
   }[name];
   return image ?? null;
 }
 
 function ModelPiece({ piece, name, ...props }: DeskProps & { piece: BoundPiece; name: PieceName }) {
-
   const pictures = Object.entries(piece.surfaces).map(([surfaceName, mesh]) => {
     const image = surfaceImage(surfaceName as SurfaceName, props);
     return (

@@ -1,4 +1,5 @@
 import type { StationId } from '../content/stations.ts';
+import type { PieceName } from './model/pieces.ts';
 
 export type Vector = [number, number, number];
 
@@ -12,15 +13,18 @@ export interface Pose {
   halfHeight: number;
 }
 
-/** ตำแหน่งวัตถุบนโต๊ะ ใช้ทั้งวางวัตถุและเล็งกล้อง */
-export const deskLayout = {
-  computer: [0, 0, -0.6] as Vector,
-  notebook: [-2.9, 0, 0.7] as Vector,
-  rack: [3.15, 0, -0.9] as Vector,
-  frameLeft: [1.95, 0, -0.2] as Vector,
-  frameRight: [4.25, 0, -0.15] as Vector,
-  phone: [-1.55, 0, 1.45] as Vector,
-  cloud: [-2.7, 2.9, -0.9] as Vector,
+/**
+ * จุดวางรูปทรงชั่วคราว (ระหว่างโหลดและเมื่อโหลดโมเดลไม่สำเร็จ) และจุดขยายเมื่อชี้ของรูปทรงเหล่านั้น
+ * ชิ้นจากโมเดลวางและขยายรอบตำแหน่ง node ในโมเดลเอง ไม่ได้ใช้ค่าเหล่านี้ กล้องก็ไม่ได้เล็งตามนี้
+ */
+export const deskLayout: Record<Exclude<PieceName, 'desk'>, Vector> = {
+  computer: [0, 0, -0.6],
+  notebook: [-2.9, 0, 0.7],
+  rack: [3.15, 0, -0.9],
+  'frame-competition': [1.95, 0, -0.2],
+  'frame-internship': [4.25, 0, -0.15],
+  phone: [-1.55, 0, 1.45],
+  cloud: [-2.7, 2.9, -0.9],
 };
 
 export const stationPoses: Record<StationId, Pose> = {

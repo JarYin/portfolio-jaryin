@@ -4,8 +4,9 @@ import { useEffect, useState, type RefObject } from 'react';
 import { projects } from '../../content/portfolio.ts';
 import type { Language, Project } from '../../content/types.ts';
 import type { Rect } from '../layout.ts';
+import type { DeskTarget } from '../model/pieces.ts';
 import CameraRig from './CameraRig.tsx';
-import DeskPieces, { type DeskTarget } from './DeskPieces.tsx';
+import DeskPieces from './DeskPieces.tsx';
 
 interface Props {
   progress: RefObject<{ value: number }>;

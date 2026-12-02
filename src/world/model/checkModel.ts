@@ -113,7 +113,7 @@ function imageAxes([a, b, c]: [Corner, Corner, Corner]) {
 
 /** ทิศขวาและทิศหากล้องของจุดที่ชิ้นนี้เป็นตัวหลัก (กล้องตั้งตรงตามแกน y แบบ lookAt) */
 function cameraAxes(piece: PieceName) {
-  const toCamera = new Vector3(...stationPoses[pieceStation[piece]].direction).normalize();
+  const toCamera = new Vector3(...stationPoses[pieceStation(piece)].direction).normalize();
   const right = new Vector3(0, 1, 0).cross(toCamera).normalize();
   const up = toCamera.clone().cross(right);
   return { toCamera, right, up };
@@ -121,7 +121,7 @@ function cameraAxes(piece: PieceName) {
 
 /** จุดยอดทุกจุดใต้ node อยู่ในกรอบกล้อง (ขยายตาม margin) ของจุดที่ชิ้นนี้เป็นตัวหลักไหม */
 function insideFrame(node: Object3D, piece: PieceName, margin: number) {
-  const pose = stationPoses[pieceStation[piece]];
+  const pose = stationPoses[pieceStation(piece)];
   const camera = cameraAxes(piece);
   const target = new Vector3(...pose.target);
   return trianglesOf(node)
@@ -220,7 +220,7 @@ export async function checkModel(glb: ArrayBuffer): Promise<ModelProblem[]> {
     const node = scene.getObjectByName(piece);
     if (!node) report('missing-node', piece, 'ไม่มี node ชื่อนี้ในไฟล์');
     else if (!insideFrame(node, piece, pieceFrameMargin)) {
-      report('out-of-frame', piece, `ขนาดหรือตำแหน่งล้นกรอบกล้องของจุด ${pieceStation[piece]}`);
+      report('out-of-frame', piece, `ขนาดหรือตำแหน่งล้นกรอบกล้องของจุด ${pieceStation(piece)}`);
     }
     for (const name of surfacesOf(piece)) {
       const node = scene.getObjectByName(name);

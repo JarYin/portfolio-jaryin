@@ -2,9 +2,9 @@
  * รูปทรงชั่วคราวของวัตถุบนโต๊ะ (เฟส 2) หนึ่ง component ต่อหนึ่งชิ้นในโมเดล
  * ใช้แทนทั้งชุดระหว่างโหลดหรือเมื่อโหลดโมเดลไม่สำเร็จเท่านั้น
  */
-import { competition, jobs, profile } from '../../content/portfolio.ts';
+import { profile } from '../../content/portfolio.ts';
 import type { Language, Project } from '../../content/types.ts';
-import { surfaces } from '../model/pieces.ts';
+import { frameCertificates, surfaces, type FrameName } from '../model/pieces.ts';
 import { deskLayout, type Vector } from '../poses.ts';
 import { colors } from './palette.ts';
 import { Block, Clay, Drift, Hotspot, Picture } from './parts.tsx';
@@ -83,17 +83,15 @@ export function ServerRack({ onSelect }: { onSelect: () => void }) {
   );
 }
 
-const frames = {
-  'frame-competition': { certificate: competition.certificate, position: deskLayout.frameLeft, turn: 0.2 },
-  'frame-internship': { certificate: jobs.find((job) => job.certificate)?.certificate, position: deskLayout.frameRight, turn: -0.28 },
-};
+/** มุมหันของกรอบรูปแต่ละอัน */
+const frameTurn: Record<FrameName, number> = { 'frame-competition': 0.2, 'frame-internship': -0.28 };
 
-export function Frame({ name, onSelect }: { name: keyof typeof frames; onSelect: () => void }) {
-  const { certificate, position, turn } = frames[name];
+export function Frame({ name, onSelect }: { name: FrameName; onSelect: () => void }) {
+  const certificate = frameCertificates[name];
   if (!certificate) return null;
   const [width, height] = surfaces[`${name}-picture`].size;
   return (
-    <Hotspot position={position} rotation={[0, turn, 0]} onSelect={onSelect}>
+    <Hotspot position={deskLayout[name]} rotation={[0, frameTurn[name], 0]} onSelect={onSelect}>
       <group position={[0, height / 2 + 0.07, 0]} rotation={[-0.1, 0, 0]}>
         <Block size={[width + 0.14, height + 0.14, 0.1]} radius={0.04} color={colors.white} />
         <Picture src={certificate.image} imageSize={certificate} size={[width, height]} position={[0, 0, 0.056]} />

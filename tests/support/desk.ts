@@ -1,5 +1,5 @@
 /** โต๊ะสังเคราะห์ที่ขนาดและตำแหน่งเหมือนรูปทรงชั่วคราว ใช้เป็นโมเดลที่ถูกข้อตกลง */
-import { competition, jobs } from '../../src/content/portfolio.ts';
+import { frameCertificates } from '../../src/world/model/pieces.ts';
 import { box, plane, type NodeSpec } from './glb.ts';
 
 const turnY = (angle: number): [number, number, number, number] => [0, Math.sin(angle / 2), 0, Math.cos(angle / 2)];
@@ -17,7 +17,6 @@ function frame(name: string, certificate: { width: number; height: number }, at:
 }
 
 export function deskNodes(): NodeSpec[] {
-  const internship = jobs.find((job) => job.certificate)!.certificate!;
   return [
     {
       name: 'desk',
@@ -42,8 +41,8 @@ export function deskNodes(): NodeSpec[] {
       children: [{ name: 'notebook-pen', mesh: box([0.11, 0.11, 1.05], [1.02, 0.07, 0.08]) }],
     },
     { name: 'rack', translation: [3.15, 0, -0.9], mesh: box([1.3, 2.15, 0.9], [0, 1.08, 0]) },
-    frame('frame-competition', competition.certificate, [1.95, 0, -0.2], 0.2),
-    frame('frame-internship', internship, [4.25, 0, -0.15], -0.28),
+    frame('frame-competition', frameCertificates['frame-competition']!, [1.95, 0, -0.2], 0.2),
+    frame('frame-internship', frameCertificates['frame-internship']!, [4.25, 0, -0.15], -0.28),
     {
       name: 'phone',
       translation: [-1.55, 0, 1.45],
