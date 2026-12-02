@@ -62,7 +62,8 @@ function readJson(glb: ArrayBuffer): GltfJson | null {
   }
 }
 
-function parse(glb: ArrayBuffer) {
+/** เปิด GLB ด้วย loader ตัวเดียวกับเว็บ */
+export function parseGlb(glb: ArrayBuffer) {
   return new Promise<Object3D>((resolve, reject) => {
     new GLTFLoader().parse(glb, '', (gltf) => resolve(gltf.scene), reject);
   });
@@ -196,7 +197,7 @@ export async function checkModel(glb: ArrayBuffer, pieces: readonly PieceName[] 
 
   let scene: Object3D;
   try {
-    scene = await parse(glb);
+    scene = await parseGlb(glb);
   } catch (error) {
     report('not-glb', 'file', `เปิดไฟล์ไม่ได้: ${String(error)}`);
     return problems;

@@ -1,12 +1,29 @@
-/** สร้างไฟล์ GLB ขนาดเล็กในเทสต์ แทนโมเดลจริงที่ยังไม่มี */
+/** ไฟล์ GLB ในเทสต์: โมเดลจริงที่เว็บโหลด และ GLB ขนาดเล็กที่สร้างขึ้นให้ผิดข้อตกลงทีละข้อ */
+import { existsSync, readFileSync } from 'node:fs';
 import type { Object3D } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { parseGlb } from '../../src/world/model/checkModel.ts';
+import { modelUrl } from '../../src/world/model/pieces.ts';
 
-/** เปิด GLB ด้วย loader ตัวเดียวกับเว็บ */
-export function parseGlb(glb: ArrayBuffer) {
-  return new Promise<Object3D>((resolve, reject) => {
-    new GLTFLoader().parse(glb, '', (gltf) => resolve(gltf.scene), reject);
+export { parseGlb };
+
+const exportedFile = new URL(`../../public${modelUrl}`, import.meta.url);
+
+/** ไบต์ของโมเดลจริง (public/models/desk.glb) */
+export function exportedGlb(): ArrayBuffer {
+  if (!existsSync(exportedFile)) throw new Error(`ไม่มีไฟล์โมเดล public${modelUrl} (ส่งออกจาก models/desk.blend)`);
+  const bytes = readFileSync(exportedFile);
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+}
+
+let exportedScene: Promise<Object3D> | undefined;
+
+/** ฉากของโมเดลจริง เปิดครั้งเดียวต่อไฟล์เทสต์แล้วใช้ร่วมกัน เทสต์จึงห้ามแก้ฉากนี้ */
+export function exportedModel() {
+  exportedScene ??= parseGlb(exportedGlb()).then((scene) => {
+    scene.updateMatrixWorld(true);
+    return scene;
   });
+  return exportedScene;
 }
 
 type Vec3 = [number, number, number];
