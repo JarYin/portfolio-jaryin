@@ -20,7 +20,10 @@ export interface Education {
   degree: Localized;
   school: Localized;
   period: Localized;
+  /** เกรดเฉลี่ย เช่น 3.80 */
+  grade?: string;
   note?: Localized;
+  activities?: Localized[];
 }
 
 export interface Certificate {
@@ -35,7 +38,24 @@ export interface Job {
   role: Localized;
   period: Localized;
   highlights: Localized[];
+  /** หลักสูตรอบรมที่มากับงานนี้ */
+  training?: Training;
   certificate?: Certificate;
+}
+
+export interface Training {
+  title: Localized;
+  issuer: Localized;
+  period: Localized;
+  gains: Localized[];
+}
+
+/** โพสต์ให้ความรู้ที่เผยแพร่บนโซเชียล */
+export interface Post {
+  title: Localized;
+  summary: Localized;
+  url: string;
+  language: Language;
 }
 
 export interface Ranking {
@@ -46,6 +66,9 @@ export interface Ranking {
 export interface Competition {
   title: Localized;
   summary: Localized;
+  issuer: Localized;
+  date: Localized;
+  tasks: Localized[];
   /** เรียงจากระดับต้นไปสูงสุด */
   rankings: Ranking[];
   certificate: Certificate;

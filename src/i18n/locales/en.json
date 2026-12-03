@@ -24,16 +24,26 @@
     "close": "Close",
     "viewResume": "View resume",
     "downloadPdf": "Download PDF",
-    "openPdf": "Open PDF"
+    "openPdf": "Open PDF",
+    "copyEmail": "Copy email",
+    "copied": "Copied"
   },
   "about": {
     "title": "About me",
     "skills": "Skills",
-    "education": "Education"
+    "education": "Education",
+    "grade": "GPA",
+    "activities": "Activities",
+    "posts": "Knowledge sharing",
+    "postsIntro": "Posts I wrote to share what I’ve learned.",
+    "readPost": "Read on LinkedIn"
   },
   "experience": {
     "title": "Experience",
-    "competition": "Competition results"
+    "competition": "Competition results",
+    "training": "Training",
+    "issuedBy": "Issued by {{issuer}}",
+    "whatIGained": "What I gained"
   },
   "projects": {
     "title": "Projects",

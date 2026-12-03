@@ -1,5 +1,6 @@
 import { FileText, Mail } from 'lucide-react';
-import { profile } from '../content/portfolio.ts';
+import TagList from '../components/TagList.tsx';
+import { composeEmailUrl, profile } from '../content/portfolio.ts';
 import { useLanguage } from '../i18n/useLanguage.ts';
 
 export default function Overview() {
@@ -25,6 +26,10 @@ export default function Overview() {
           </span>
         </h1>
         <p className="mt-4 text-xl font-semibold text-accent sm:text-2xl">{pick(profile.role)}</p>
+        <p className="mt-1 text-lg font-medium">{pick(profile.headline)}</p>
+        <div className="mt-3">
+          <TagList items={profile.focusStack} />
+        </div>
         <p className="mt-2 text-muted">{pick(profile.location)}</p>
         <p className="mt-6 max-w-[62ch] text-lg text-muted">{pick(profile.intro)}</p>
 
@@ -33,7 +38,7 @@ export default function Overview() {
             <FileText aria-hidden="true" size={18} />
             {t('actions.viewResume')}
           </a>
-          <a href={`mailto:${profile.email}`} className="text-link">
+          <a href={composeEmailUrl} target="_blank" rel="noopener noreferrer" className="text-link">
             <Mail aria-hidden="true" size={18} />
             {t('actions.email')}
           </a>

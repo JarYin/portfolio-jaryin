@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import ResumeSheetView from '../../blocks/ResumeSheetView.tsx';
-import { profile } from '../../content/portfolio.ts';
+import CopyEmailButton from '../../components/CopyEmailButton.tsx';
+import { composeEmailUrl, profile } from '../../content/portfolio.ts';
 import { useLanguage } from '../../i18n/useLanguage.ts';
 
 export default function ContactPanel({ resumeRequest }: { resumeRequest: number }) {
@@ -19,12 +20,13 @@ export default function ContactPanel({ resumeRequest }: { resumeRequest: number 
     <>
       <p>{t('contact.invite')}</p>
       <a
-        href={`mailto:${profile.email}`}
+        href={composeEmailUrl} target="_blank" rel="noopener noreferrer"
         className="mt-1 inline-block text-xl font-bold break-all text-accent underline-offset-4 hover:underline"
       >
         {profile.email}
       </a>
-      <p>
+      <p className="flex flex-wrap items-center gap-x-5">
+        <CopyEmailButton className="text-link" />
         <a href={profile.github} target="_blank" rel="noopener noreferrer" className="text-link">
           {t('actions.github')}
         </a>

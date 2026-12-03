@@ -24,16 +24,26 @@
     "close": "ปิด",
     "viewResume": "ดูเรซูเม่",
     "downloadPdf": "ดาวน์โหลด PDF",
-    "openPdf": "เปิดไฟล์ PDF"
+    "openPdf": "เปิดไฟล์ PDF",
+    "copyEmail": "คัดลอกอีเมล",
+    "copied": "คัดลอกแล้ว"
   },
   "about": {
     "title": "เกี่ยวกับฉัน",
     "skills": "ทักษะ",
-    "education": "การศึกษา"
+    "education": "การศึกษา",
+    "grade": "เกรดเฉลี่ย",
+    "activities": "กิจกรรม",
+    "posts": "แบ่งปันความรู้",
+    "postsIntro": "โพสต์ที่ผมเขียนเพื่อแบ่งปันสิ่งที่ได้เรียนรู้",
+    "readPost": "อ่านบน LinkedIn"
   },
   "experience": {
     "title": "ประสบการณ์",
-    "competition": "ผลการแข่งขัน"
+    "competition": "ผลการแข่งขัน",
+    "training": "การอบรม",
+    "issuedBy": "ออกโดย {{issuer}}",
+    "whatIGained": "สิ่งที่ได้รับ"
   },
   "projects": {
     "title": "โปรเจกต์",

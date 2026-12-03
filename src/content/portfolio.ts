@@ -8,6 +8,7 @@ import type {
   Job,
   Language,
   Localized,
+  Post,
   Project,
   ResumeSheet,
   SkillGroup,
@@ -20,15 +21,32 @@ export const profile = {
   shortName: { en: 'Panachon', th: 'ปานาชล' },
   greeting: { en: 'Hi, I’m', th: 'สวัสดีครับ ผม' },
   role: { en: 'Fullstack Developer', th: 'นักพัฒนาเว็บแบบ Fullstack' },
+  /** หัวข้อจาก LinkedIn: สิ่งที่ทำ และสแตกหลัก */
+  headline: {
+    en: 'Building scalable web systems · System design · Technical documentation',
+    th: 'สร้างเว็บที่ขยายได้ · ออกแบบระบบ · เขียนเอกสารทางเทคนิค',
+  },
+  focusStack: ['Angular', 'Vue.js', 'NestJS', 'Next.js', 'ASP.NET'],
   location: { en: 'Chiang Mai, Thailand', th: 'เชียงใหม่ ประเทศไทย' },
   intro: {
-    en: 'I’m a software development student with hands-on experience building web applications and working on real-world projects as an outsource developer. I focus on building maintainable and scalable systems, system design, and writing technical documentation.',
-    th: 'ผมเป็นนักศึกษาการพัฒนาซอฟต์แวร์ที่มีประสบการณ์จริงในการสร้างเว็บแอปพลิเคชันและทำงานเป็น outsource developer มุ่งเน้นการสร้างระบบที่ maintainable และ scalable รวมถึงการออกแบบระบบและเขียนเอกสารทางเทคนิค',
+    en: 'I’m a software development student with hands-on experience building web applications and working on real-world projects as an outsource developer, focusing on maintainable, scalable systems.',
+    th: 'ผมเป็นนักศึกษาการพัฒนาซอฟต์แวร์ที่มีประสบการณ์จริงในการสร้างเว็บแอปพลิเคชันและทำงานกับโปรเจกต์จริงในฐานะ outsource developer มุ่งเน้นระบบที่ดูแลรักษาและขยายต่อได้',
   },
-  about: {
-    en: 'I have experience working with modern web technologies, collaborating within development teams, implementing features, and solving practical issues in production environments. Recently, I’ve been focusing on system design, system analysis, and writing technical documentation (TARB, PRD, SPEC). I enjoy breaking complex problems into small parts, identifying strengths and weaknesses, and creating structured solutions that are easy to maintain and expand.',
-    th: 'ผมมีประสบการณ์กับเทคโนโลยีเว็บสมัยใหม่ ทั้งการทำงานร่วมกับทีม การพัฒนาฟีเจอร์ และการแก้ปัญหาในสภาพแวดล้อม production ปัจจุบันมุ่งเน้นด้านการออกแบบระบบ การวิเคราะห์ระบบ และการเขียนเอกสารทางเทคนิค (TARB, PRD, SPEC) ผมชอบแบ่งปัญหาซับซ้อนออกเป็นส่วนย่อย วิเคราะห์จุดแข็งจุดอ่อน และสร้างโซลูชันที่เป็นระบบ ดูแลรักษาและต่อยอดได้ง่าย',
-  },
+  /** แต่ละรายการคือหนึ่งย่อหน้า */
+  about: [
+    {
+      en: 'I work with modern web technologies to build maintainable and scalable systems. My work includes collaborating within development teams, implementing features, and solving practical issues in production environments.',
+      th: 'ผมใช้เทคโนโลยีเว็บสมัยใหม่สร้างระบบที่ดูแลรักษาง่ายและขยายต่อได้ งานของผมครอบคลุมการทำงานร่วมกับทีมพัฒนา การพัฒนาฟีเจอร์ และการแก้ปัญหาจริงในสภาพแวดล้อม production',
+    },
+    {
+      en: 'Recently, I’ve been focusing on system design, system analysis, and writing technical documentation (TARB, PRD, SPEC): defining system boundaries, identifying limitations, and designing scalable, maintainable architectures.',
+      th: 'ช่วงหลังผมมุ่งเน้นด้านการออกแบบระบบ การวิเคราะห์ระบบ และการเขียนเอกสารทางเทคนิค (TARB, PRD, SPEC) ตั้งแต่การกำหนดขอบเขตของระบบ การระบุข้อจำกัด ไปจนถึงการออกแบบสถาปัตยกรรมที่ขยายได้และดูแลรักษาง่าย',
+    },
+    {
+      en: 'I enjoy breaking complex problems into small parts, weighing their strengths and weaknesses, checking that the system stays within its boundaries and on track, and creating structured solutions that are easy to maintain and expand.',
+      th: 'ผมชอบแบ่งปัญหาที่ซับซ้อนออกเป็นส่วนย่อย วิเคราะห์จุดแข็งจุดอ่อน ตรวจว่าระบบยังอยู่ในขอบเขตและไปในทิศทางที่ถูกต้อง แล้วสร้างโซลูชันที่เป็นระบบ ดูแลรักษาและต่อยอดได้ง่าย',
+    },
+  ],
   email: 'panachon.0131@gmail.com',
   github: 'https://github.com/JarYin',
   resume: {
@@ -36,6 +54,9 @@ export const profile = {
     th: { pdf: '/MyResumeTH.pdf', image: '/images/resume/resume-th.webp', width: 1414, height: 2000 },
   } satisfies Record<Language, ResumeSheet>,
 };
+
+/** เปิดหน้าเขียนอีเมลของ Gmail เพราะ mailto: ไม่ทำอะไรในเครื่องที่ไม่ได้ตั้งแอปอีเมลไว้ */
+export const composeEmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`;
 
 export const skillGroups: SkillGroup[] = [
   {
@@ -63,7 +84,22 @@ export const education: Education[] = [
       en: 'Institute of Vocational Education: Northern Region 1',
       th: 'สถาบันการอาชีวศึกษาภาคเหนือ 1',
     },
-    period: { en: 'May 2025 – Present', th: 'พ.ค. 2568 – ปัจจุบัน' },
+    period: { en: 'May 2025 – Mar 2027 (expected)', th: 'พ.ค. 2568 – มี.ค. 2570 (คาดว่าจะจบ)' },
+    grade: '3.80',
+    note: {
+      en: 'Studying system design, structured and object-oriented programming, and deploying full-stack web apps to cloud servers with Docker.',
+      th: 'เรียนการออกแบบระบบ การเขียนโปรแกรมแบบโครงสร้างและเชิงวัตถุ และการ deploy เว็บ Full-stack ขึ้นคลาวด์เซิร์ฟเวอร์ด้วย Docker',
+    },
+    activities: [
+      {
+        en: 'Side projects: building SaaS and ERP web apps',
+        th: 'โปรเจกต์ยามว่าง: สร้างเว็บแอปแบบ SaaS และ ERP',
+      },
+      {
+        en: 'Programming Club: learning new languages and frameworks such as Express, NestJS, TypeScript and C#',
+        th: 'ชมรมโปรแกรมมิ่ง: เรียนภาษาและเฟรมเวิร์กใหม่ เช่น Express, NestJS, TypeScript และ C#',
+      },
+    ],
   },
   {
     degree: {
@@ -115,6 +151,28 @@ export const jobs: Job[] = [
         th: 'ทำงานร่วมกับทีมพัฒนาเพื่อออกแบบและปรับปรุงระบบให้สอดคล้องกับความต้องการทางธุรกิจ',
       },
     ],
+    training: {
+      title: {
+        en: 'Professional Programmer Internship Program',
+        th: 'โครงการฝึกงานโปรแกรมเมอร์มืออาชีพ',
+      },
+      issuer: same('Softinter Chiangmai Co., Ltd.'),
+      period: { en: 'Apr 2024', th: 'เม.ย. 2567' },
+      gains: [
+        {
+          en: 'Teamwork and collaboration within an organization',
+          th: 'การทำงานเป็นทีมและการประสานงานภายในองค์กร',
+        },
+        {
+          en: 'Hands-on experience with the company’s tech stack',
+          th: 'ประสบการณ์ตรงกับเทคโนโลยีที่บริษัทใช้งานจริง',
+        },
+        {
+          en: 'Practice writing clean, maintainable code',
+          th: 'ฝึกเขียนโค้ดที่สะอาดและดูแลรักษาง่าย',
+        },
+      ],
+    },
     certificate: {
       title: {
         en: 'SoftInter Professional Programmer Internship Certificate',
@@ -133,9 +191,28 @@ export const competition: Competition = {
     th: 'การแข่งขันทักษะวิชาชีพระดับชาติ ทักษะเทคโนโลยีเครือข่าย',
   },
   summary: {
-    en: 'A 7-hour practical challenge: build a full-stack website to a given specification, then set up and configure a self-hosted server to deploy it.',
-    th: 'การแข่งขันภาคปฏิบัติ 7 ชั่วโมง พัฒนาเว็บไซต์แบบ Full-stack ตามข้อกำหนด พร้อมตั้งค่าเซิร์ฟเวอร์แบบ Self-hosted เพื่อใช้งานจริง',
+    en: 'A 7-hour practical challenge at the Higher Vocational level: build a website to a given set of requirements and deploy it on a self-hosted server.',
+    th: 'การแข่งขันภาคปฏิบัติ 7 ชั่วโมง ระดับ ปวส. พัฒนาเว็บไซต์ตามข้อกำหนดที่ได้รับ แล้ว deploy บนเซิร์ฟเวอร์ที่ตั้งค่าเอง',
   },
+  issuer: {
+    en: 'Office of the Vocational Education Commission',
+    th: 'สำนักงานคณะกรรมการการอาชีวศึกษา',
+  },
+  date: { en: 'Feb 2025', th: 'ก.พ. 2568' },
+  tasks: [
+    {
+      en: 'Set up and configure a self-hosted server to deploy the website',
+      th: 'ติดตั้งและตั้งค่าเซิร์ฟเวอร์แบบ Self-hosted เพื่อ deploy เว็บไซต์',
+    },
+    {
+      en: 'Build the website with HTML and CSS on the front end, PHP on the back end and a MySQL database',
+      th: 'พัฒนาเว็บไซต์ด้วย HTML และ CSS ฝั่งหน้าบ้าน PHP ฝั่งหลังบ้าน และฐานข้อมูล MySQL',
+    },
+    {
+      en: 'Connect the machines through a Cisco network switch',
+      th: 'เชื่อมต่อและรับส่งข้อมูลผ่านสวิตช์เครือข่าย Cisco',
+    },
+  ],
   rankings: [
     { level: { en: 'Provincial', th: 'ระดับจังหวัด' }, place: { en: '1st place', th: 'อันดับ 1' } },
     { level: { en: 'Regional', th: 'ระดับภาค' }, place: { en: '2nd place', th: 'อันดับ 2' } },
@@ -245,5 +322,33 @@ export const projects: Project[] = [
     ],
     github: 'https://github.com/JarYin/WeatherHub',
     live: 'https://weather-hub-frontend.vercel.app',
+  },
+];
+
+/** โพสต์ให้ความรู้บน LinkedIn */
+export const posts: Post[] = [
+  {
+    title: {
+      en: 'Breaking down complex projects',
+      th: 'แตกโปรเจกต์ที่ซับซ้อนให้จัดการได้',
+    },
+    summary: {
+      en: 'Define the scope, split the work into parts, map how the parts depend on each other, then track and adjust the plan as you go.',
+      th: 'กำหนดขอบเขต แบ่งงานเป็นส่วนย่อย ดูว่าแต่ละส่วนพึ่งพากันอย่างไร แล้วติดตามและปรับแผนระหว่างทาง',
+    },
+    url: 'https://lnkd.in/p/gpt9XkeN',
+    language: 'en',
+  },
+  {
+    title: {
+      en: 'Keeping AI coding agents on track with a shared spec',
+      th: 'คุม AI coding agent ให้อยู่ในทิศทางด้วยสเปกร่วม',
+    },
+    summary: {
+      en: 'A spec-first workflow, from grilling the idea and writing the spec to tickets, implementation, code review and retro, for one session or many agents.',
+      th: 'เวิร์กโฟลว์แบบเริ่มจากสเปก ตั้งแต่ซักไอเดีย เขียนสเปก แตกเป็นทิกเก็ต ลงมือทำ รีวิวโค้ด จนถึงรีโทร ใช้ได้ทั้งเซสชันเดียวและหลายเอเจนต์',
+    },
+    url: 'https://lnkd.in/p/gNwpBxew',
+    language: 'th',
   },
 ];
